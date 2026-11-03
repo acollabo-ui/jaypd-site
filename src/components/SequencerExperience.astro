@@ -4,8 +4,8 @@
 <div class="intro"><div><div class="eyebrow">LESS EXPLANATION. MORE SOUND.</div><h1>소리에 색을 입히다.</h1></div><p>소리를 켜고, 밀어서 비교하세요.<br>같은 순간, 달라지는 소리.</p></div>
 <div class="stage" id="stage" aria-label="드래그하여 컬러 영역 조절"><canvas id="screen" width="1600" height="900" role="img" aria-label="시퀀서 연출 화면. 왼쪽 컬러는 After, 오른쪽 흑백은 Before"></canvas><span class="caption cap-left">AFTER · COLOR</span><span class="caption cap-right">BEFORE · MONO</span><div class="divider" id="divider"><span class="handle">↔</span></div></div>
 <div class="controls"><div class="timeline"><nav class="track-progress" aria-label="곡별 타임스탬프"><button id="track0" type="button" disabled><span class="track-meta"><span>01</span><time id="stamp0">—</time></span><span class="track-title">Lovebird (Feat.밀레나) - Lodive</span></button><button id="track1" type="button" disabled><span class="track-meta"><span>02</span><time id="stamp1">—</time></span><span class="track-title">Choyy - So Say</span></button><button id="track2" type="button" disabled><span class="track-meta"><span>03</span><time id="stamp2">—</time></span><span class="track-title">무중력 - 너의 마음속 책장안에</span></button></nav><input id="seek" type="range" min="0" max="100" value="0" step="0.1" aria-label="음원 재생 위치" disabled><div class="time"><span><span id="sampleLabel">SAMPLE 01 / 03</span><span id="elapsed">0:00</span></span><span id="duration">—</span></div></div><div class="modes" role="group" aria-label="비교 음원"><button id="before" aria-pressed="false">Before</button><button id="after" aria-pressed="true">After</button></div><button id="mute" type="button" aria-label="소리 켜기" aria-pressed="false">소리 켜기 ↗</button></div>
-<div class="below"><label class="drag-control">흑백 <input id="reveal" type="range" min="0" max="100" value="50" aria-label="컬러 표시 비율" aria-valuetext="50%, After">컬러</label><span class="note">헤드폰 권장 · 중앙을 넘으면 소리가 전환됩니다</span></div>
-<p class="status" id="status" role="status">Sample 01 → 02 → 03 · 연속 재생 준비 중 · 소리 꺼짐</p>
+<div class="portfolio"><a class="portfolio-link" href="https://youtu.be/rfmFJrLNHy4" target="_blank" rel="noopener noreferrer">포트폴리오 영상 보기 <span aria-hidden="true">↗</span></a></div>
+<p class="status" id="status" role="status" hidden></p>
 
 <section class="services" id="services" aria-labelledby="services-title">
   <header class="service-heading"><div><p class="eyebrow">YOUR NEXT STEP</p><h2 id="services-title">당신의 다음 음악을 위해.</h2></div><p>방향을 찾는 일부터, 한 곡을 완성하는 일까지.<br>지금 필요한 도움을 선택하세요.</p></header>
@@ -43,6 +43,7 @@
 
 .sequencer-experience {padding-top:12px;color:#f1ebe1;line-height:normal}
 .visual-note{font-size:11px;margin-top:24px;color:#aaa298}
+.portfolio{margin-top:24px}.portfolio-link{display:inline-flex;align-items:center;justify-content:center;gap:24px;min-height:48px;padding:13px 24px;border:1px solid #ee956b;border-radius:30px;color:#f1ebe1;text-decoration:none;font-size:14px;transition:background .2s,color .2s}.portfolio-link:hover{background:#ee956b;color:#211a15}.portfolio-link:focus-visible{outline:2px solid #ee956b;outline-offset:4px}.portfolio-link span{font-size:20px}@media(max-width:650px){.portfolio-link{width:100%}}
 #services{scroll-margin-top:150px}
 </style>
 <script is:inline>
@@ -61,10 +62,10 @@ function now(){const elapsed=sources.length&&context.state==='running'?audioOffs
 function fmt(t){return Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')}
 function ramp(param,value){param.cancelScheduledValues(context.currentTime);param.setValueAtTime(param.value,context.currentTime);param.linearRampToValueAtTime(value,context.currentTime+.055)}
 function setMode(next){if(next!==mode){mode=next;if(context)gains.forEach((g,i)=>ramp(g.gain,i===(mode==='after'?1:0)?1:0))}$('before').setAttribute('aria-pressed',String(mode==='before'));$('after').setAttribute('aria-pressed',String(mode==='after'))}
-function setReveal(value){reveal=Math.min(100,Math.max(0,Number(value)));$('reveal').value=reveal;$('divider').style.left=reveal+'%';setMode(reveal>=50?'after':'before');$('reveal').setAttribute('aria-valuetext',Math.round(reveal)+'%, '+mode)}
-$('reveal').oninput=e=>setReveal(e.target.value);$('before').onclick=()=>setReveal(0);$('after').onclick=()=>setReveal(100);
+function setReveal(value){reveal=Math.min(100,Math.max(0,Number(value)));$('divider').style.left=reveal+'%';setMode(reveal>=50?'after':'before')}
+$('before').onclick=()=>setReveal(0);$('after').onclick=()=>setReveal(100);
 let drag=false;function point(e){const r=$('stage').getBoundingClientRect();setReveal((e.clientX-r.left)/r.width*100)}$('stage').onpointerdown=e=>{if(e.button!==0)return;drag=true;$('stage').setPointerCapture(e.pointerId);point(e)};$('stage').onpointermove=e=>{if(drag)point(e)};for(const name of ['pointerup','pointercancel','lostpointercapture'])$('stage').addEventListener(name,()=>drag=false);
-function status(){if(!total)return;$('status').textContent=(trackNames[Math.max(0,activeTrack)])+' · '+(muted?'소리 꺼짐 · 화면과 재생 위치는 계속 흐릅니다.':'소리 켜짐')}
+function status(){if(!total)return;$('status').hidden=true;$('status').textContent=''}
 function syncMuteUI(){$('mute').textContent=muted?'소리 켜기 ↗':'음소거';$('mute').setAttribute('aria-label',muted?'소리 켜기':'음소거');$('mute').setAttribute('aria-pressed',String(!muted));status()}
 async function prepare(){
  if(buffers)return;if(preparation)return preparation;
@@ -83,7 +84,7 @@ $('mute').onclick=async()=>{if(loading)return;
  if(!muted){muted=true;if(master)ramp(master.gain,0);syncMuteUI();return}
  loading=true;$('mute').disabled=true;
  try{if(!context)context=new AudioContext();await context.resume();await prepare();if(!sources.length)beginAt(now());muted=false;ramp(master.gain,1);syncMuteUI();if(customVideo)video.play().catch(()=>{})}
- catch(e){$('status').textContent='음원 로드 실패. 잠시 후 다시 소리 켜기를 눌러 주세요.';console.error(e)}
+ catch(e){$('status').hidden=false;$('status').textContent='음원 로드 실패. 잠시 후 다시 소리 켜기를 눌러 주세요.';console.error(e)}
  finally{loading=false;$('mute').disabled=false}
 };
 function seekTo(seconds){if(!total)return;const position=Math.max(0,Math.min(total-.001,seconds));shift=position;epoch=performance.now()/1000;if(sources.length)beginAt(position);$('elapsed').textContent=fmt(position);$('seek').value=String(position/total*100)}
@@ -94,7 +95,7 @@ function frame(ms){requestAnimationFrame(frame);if(ms-previous<33)return;previou
  const source=customVideo&&video.readyState>=2?video:base;ctx.filter='grayscale(1)';ctx.drawImage(source,0,0,1600,900);ctx.save();ctx.beginPath();ctx.rect(0,0,1600*reveal/100,900);ctx.clip();ctx.filter='none';ctx.drawImage(source,0,0,1600,900);ctx.restore();ctx.filter='none';
  if(!customVideo){const phase=reduced?.22:(segment?(t-segment.start)/segment.duration:t%26/26);ctx.fillStyle='#f3f5e6';ctx.fillRect(222+phase*1090,98,2,630);for(let i=0;i<14;i++){ctx.fillStyle=1582<1600*reveal/100?'#afe68f':'#bfc6b9';ctx.fillRect(1582,109+i*44,6,reduced?8:10+15*Math.abs(Math.sin(t*4+i+index)))}}$('elapsed').textContent=fmt(t);if(total)$('seek').value=String(t/total*100)
 }
-requestAnimationFrame(frame);prepare().catch(e=>{$('status').textContent='음원 준비 실패. 소리 켜기를 눌러 다시 시도해 주세요.';console.error(e)});
+requestAnimationFrame(frame);prepare().catch(e=>{$('status').hidden=false;$('status').textContent='음원 준비 실패. 소리 켜기를 눌러 다시 시도해 주세요.';console.error(e)});
 window.addEventListener('pagehide',()=>{stop();if(videoUrl)URL.revokeObjectURL(videoUrl)});
 
 })();
