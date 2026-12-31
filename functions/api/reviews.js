@@ -26,9 +26,9 @@ async function submit(data,request,db,env) {
     .bind(key,(hour+1)*3600000).first();
   if(hits>5)return fail('잠시 후 다시 시도해 주세요.',429);
   const hash=await digest(JSON.stringify([name,title,text]));
-  const result=await db.prepare('INSERT INTO artist_reviews(id,created,name,kind,rating,title,body,song,fingerprint) VALUES (?,?,?,?,?,?,?,?,?) ON CONFLICT(fingerprint) DO NOTHING')
+  const result=await db.prepare("INSERT INTO artist_reviews(id,created,name,kind,rating,title,body,song,fingerprint,state) VALUES (?,?,?,?,?,?,?,?,?,'public') ON CONFLICT(fingerprint) DO NOTHING")
     .bind(crypto.randomUUID(),now,name,kind,rating,title,text,song,hash).run();
-  return result.meta.changes===1?json({state:'pending'},201):fail('이미 같은 후기를 접수했어요.',409);
+  return result.meta.changes===1?json({state:'public'},201):fail('이미 같은 후기가 등록됐어요.',409);
 }
 
 export async function onRequest({request,env}) {

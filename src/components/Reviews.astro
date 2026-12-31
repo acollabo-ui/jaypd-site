@@ -18,7 +18,7 @@ import '../styles/reviews.css';
   </dialog>
   <template id="rv-form">
     <form>
-      <p class="rv-sub">회원가입 없이 작성할 수 있어요. 검토 후 승인한 글만 목록에 표시됩니다.</p>
+      <p class="rv-sub">회원가입 없이 작성할 수 있어요. 등록하면 바로 공개되니 연락처 등 개인정보는 적지 말아 주세요.</p>
       <div class="rv-pair">
         <label>이용한 서비스<select name="kind" required><option value="">선택해 주세요</option><option>믹스</option><option>컨설팅</option><option>믹스 + 컨설팅</option></select></label>
         <label>활동명 또는 닉네임<input name="nickname" placeholder="예명이나 별명" maxlength="24" required autocomplete="off"></label>
@@ -37,10 +37,10 @@ import '../styles/reviews.css';
       <div class="rv-count"><span>연락처 등 개인정보는 적지 마세요.</span><output>0 / 1,200</output></div>
       <label>내 음악 링크 <small>선택</small><input type="url" name="song" placeholder="https://youtu.be/… 또는 음원 서비스 주소" maxlength="500" autocomplete="off"></label>
       <p class="rv-hint" id="rv-link-note">유튜브, 멜론, 지니, 벅스, FLO, Spotify, Apple Music, SoundCloud</p>
-      <label class="rv-check"><input type="checkbox" required name="agree">작성한 이름과 별점, 후기, 첨부 링크가 승인 후 표시되는 데 동의합니다.</label>
+      <label class="rv-check"><input type="checkbox" required name="agree">작성한 이름과 별점, 후기, 첨부 링크가 즉시 공개되는 데 동의합니다.</label>
       <p class="rv-err" role="alert"></p>
-      <div class="rv-actions"><button type="button" data-act="close">취소</button><button type="submit" class="rv-main">검토 요청하기</button></div>
+      <div class="rv-actions"><button type="button" data-act="close">취소</button><button type="submit" class="rv-main">후기 등록하기</button></div>
     </form>
   </template>
 </section>
-<script is:inline defer src="/reviews.js"></script>
+<script is:inline defer src="/reviews.js?v=instant-1"></script>

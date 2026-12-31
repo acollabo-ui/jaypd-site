@@ -32,34 +32,51 @@ test('Required rating, valid links and same-origin submission',async()=>{
  for(const rating of [null,undefined,0,3.5,'5',6])assert.equal((await api('POST',{...sample,rating})).status,400);
  for(const song of ['https://youtube.com.example.org','javascript:alert(1)','https://user@example.org'])assert.equal((await api('POST',{...sample,song})).status,400);
  assert.equal((await api('POST',{...sample,state:'public'})).status,400);
+ assert.equal((await api('POST',{...sample,agree:false})).status,400);
  assert.equal((await api('POST',sample,false,'','https://example.com')).status,403);
  assert.equal((await api('POST',{...sample,song:'https://youtu.be/example'})).status,201);
  assert.equal((await api('POST',sample)).status,409);
 });
-test('Moderation, highest stars first, latest within each rating and logout',async()=>{
+test('Immediate publication, highest stars first, latest within each rating and logout',async()=>{
  const {api,auth,db}=fixture();await auth();
  const read=async(admin=false)=>(await (await api('GET',undefined,admin,admin?'?admin=1':'')).json()).rows;
  assert.equal((await api('GET',undefined,false,'?admin=1')).status,401);
  for(const [i,rating] of [5,2,4,5,1].entries()){
    const title='글'+i;
-   assert.equal((await api('POST',{...sample,title,rating})).status,201);
+   const res=await api('POST',{...sample,title,rating});
+   assert.equal(res.status,201);
+   assert.deepEqual(await res.json(),{state:'public'});
    db.prepare('UPDATE artist_reviews SET created=? WHERE title=?').run(i+1,title);
  }
  assert.equal((await api('POST',{...sample,title:'limit'})).status,429);
- assert.deepEqual(await read(),[]);
+ assert.deepEqual((await read()).map(r=>r.title),['글3','글0','글2','글1','글4']);
  const rows=await read(true);
  assert.equal(rows.length,5);
  const id=rows[1].id;
  assert.equal((await api('PATCH',{id,state:'public'})).status,401);
  assert.equal((await api('DELETE',{id})).status,401);
- for(const r of rows)assert.equal((await api('PATCH',{id:r.id,state:'public'},true)).status,200);
- assert.deepEqual((await read()).map(r=>r.title),['글3','글0','글2','글1','글4']);
+ assert.ok(rows.every(r=>r.state==='public'));
  assert.equal((await api('PATCH',{id,state:'hidden'},true)).status,200);
  assert.deepEqual((await read()).map(r=>r.rating),[5,4,2,1]);
+ assert.equal((await api('PATCH',{id,state:'public'},true)).status,200);
+ assert.deepEqual((await read()).map(r=>r.title),['글3','글0','글2','글1','글4']);
  assert.equal((await api('DELETE',{id},true)).status,200);
  assert.equal((await read(true)).length,4);
  assert.equal((await api('PATCH',{logout:true},true)).status,200);
  assert.equal((await api('GET',undefined,true,'?admin=1')).status,401);
+});
+test('Existing pending reviews go live and hidden ones stay private',async()=>{
+ const {api,db,env}=fixture();
+ await connect(env);
+ const add=db.prepare("INSERT INTO artist_reviews (id,created,name,kind,rating,title,body,song,fingerprint,state) VALUES (?,1,'익명','믹스',5,'제목','본문','',?,?)");
+ for(const id of ['public','pending','hidden'])add.run(id,id,id);
+ const restart=()=>connect({REVIEWS_DB:{...env.REVIEWS_DB}});
+ await restart();
+ const visible=async()=> (await (await api()).json()).rows.map(r=>r.id).sort();
+ assert.deepEqual(await visible(),['pending','public']);
+ db.prepare("UPDATE artist_reviews SET state='hidden' WHERE id='pending'").run();
+ await restart();
+ assert.deepEqual(await visible(),['public']);
 });
 test('OAuth sign-in uses a browser-bound challenge and rejects a mismatched return',async()=>{
  const {env}=fixture();Object.assign(env,{GITHUB_CLIENT_ID:'test',GITHUB_CLIENT_SECRET:'test'});

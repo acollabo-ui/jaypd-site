@@ -50,15 +50,20 @@ function write(){
   const submit=f.querySelector('[type=submit]');
   if(submit.disabled)return;
   submit.disabled=true;
-  submit.textContent='접수 중…';
+  submit.textContent='등록 중…';
   try{
     const response=await fetch('/api/reviews',{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({name,kind,rating,title,text,song,agree:field('agree').checked})});
     const result=await response.json();
-    if(!response.ok||result.state!=='pending')return err(result.error||'접수하지 못했어요. 다시 시도해 주세요.');
-    if(dialog.open&&f.isConnected)show('후기가 접수됐어요','<p>소중한 경험을 나눠 주셔서 감사합니다. 검토 후 승인되면 게시판에 표시됩니다.</p><div class="rv-actions">'+action('close','확인')+'</div>');
+    if(!response.ok||result.state!=='public')return err(result.error||'등록하지 못했어요. 다시 시도해 주세요.');
+    if(dialog.open&&f.isConnected){
+      filter=0;
+      more=true;
+      show('후기가 등록됐어요','<p>작성해 주신 후기를 게시판에 공개했어요. 감사합니다!</p><div class="rv-actions">'+action('close','확인')+'</div>');
+    }
+    await load();
   }catch{err('연결을 확인하고 다시 시도해 주세요.')}
-  finally{submit.disabled=false;submit.textContent='검토 요청하기'}
+  finally{submit.disabled=false;submit.textContent='후기 등록하기'}
  };
 }
 el('filters').onclick=e=>{const b=e.target.closest('[data-filter]');if(!b)return;filter=Number(b.dataset.filter);more=false;render();el('filters').children[filter].focus({preventScroll:true})};
