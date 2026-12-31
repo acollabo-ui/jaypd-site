@@ -2,6 +2,7 @@
 'use strict';
 const el=id=>document.getElementById('rv-'+id), dialog=el('dialog'), body=el('body');
 const kinds=['전체','믹스','컨설팅','믹스 + 컨설팅'];
+const previewCount=4;
 let rows=[],filter=0,more=false;
 const escape=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const allowed=['youtube.com','youtu.be','melon.com','genie.co.kr','bugs.co.kr','music-flo.com','spotify.com','apple.com','soundcloud.com'];
@@ -14,17 +15,24 @@ const art=[
 function stars(r){
  const n=r.rating;
  if(!Number.isInteger(n)||n<1||n>5)return '';
- return '<div class="rv-stars" role="img" aria-label="5점 만점에 '+n+'점">'+'★'.repeat(n)+'<span>'+'★'.repeat(5-n)+'</span></div>';
+ return '<span class="rv-stars" role="img" aria-label="5점 만점에 '+n+'점">'+'★'.repeat(n)+'<span>'+'★'.repeat(5-n)+'</span></span>';
 }
 function idBlock(r){return '<div class="rv-id"><div class="rv-art" aria-hidden="true"><svg viewBox="0 0 64 64">'+art[r.art%3]+'</svg></div><div class="rv-author"><b>'+escape(r.name)+'</b><time>'+escape(r.date)+'</time></div><span class="rv-kind">'+escape(r.kind)+'</span></div>'}
 const wave='<svg aria-hidden="true" viewBox="0 0 34 16" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1 7v2M5 5v6M9 2v12M13 6v4M17 4v8M21 1v14M25 5v6M29 3v10M33 7v2"/></svg>';
 function link(r){const url=songUrl(r.song);return url?'<a class="rv-btn" href="'+escape(url)+'" rel="noopener noreferrer nofollow" target="_blank">'+wave+' 음악 듣기 ↗</a>':''}
-function card(r){return '<article class="rv-card">'+idBlock(r)+stars(r)+'<h3 class="rv-card-title"><button type="button" data-act="read" data-id="'+escape(r.id)+'">'+escape(r.title)+'</button></h3><p class="rv-copy">'+escape(r.text)+'</p><div class="rv-stretch"></div><div class="rv-foot">'+(link(r)||'<span>'+wave+'작업 후기'+'</span>')+'<span>자세히 보기　↗</span></div></article>'}
+function card(r){
+ const label=r.name+' · '+r.kind+' · 별점 '+r.rating+'점 · '+r.title+' 후기 전문 보기';
+ return '<button type="button" class="rv-card" data-act="read" data-id="'+escape(r.id)+'" aria-haspopup="dialog" aria-label="'+escape(label)+'">'+
+   '<span class="rv-note-top">'+stars(r)+'<span>'+escape(r.kind)+'</span></span>'+
+   '<strong class="rv-card-title">'+escape(r.title)+'</strong>'+
+   '<span class="rv-copy">'+escape(r.text.replace(/\s+/g,' '))+'</span>'+
+   '<span class="rv-foot"><b>'+escape(r.name)+'</b><span>전문 보기 ↗</span></span></button>';
+}
 function render(){
  const all=rows,filtered=all.filter(r=>!filter||r.kind===kinds[filter]);
  el('filters').innerHTML=kinds.map((kind,i)=>'<button type="button" aria-pressed="'+(filter===i)+'" data-filter="'+i+'">'+kind+'<small>'+all.filter(r=>!i||r.kind===kind).length+'</small></button>').join('');
- el('cards').innerHTML=(more?filtered:filtered.slice(0,3)).map(card).join('')||'<p class="rv-empty">아직 공개된 후기가 없어요.</p>';
- const b=el('more');b.hidden=filtered.length<=3;b.setAttribute('aria-expanded',String(more));b.textContent=more?'접어두기':'후기 전체보기 ('+filtered.length+')';
+ el('cards').innerHTML=(more?filtered:filtered.slice(0,previewCount)).map(card).join('')||'<p class="rv-empty">아직 공개된 후기가 없어요.</p>';
+ const b=el('more');b.hidden=filtered.length<=previewCount;b.setAttribute('aria-expanded',String(more));b.textContent=more?'접어두기':'후기 전체보기 ('+filtered.length+')';
 
 }
 function show(title,html){el('heading').textContent=title;body.innerHTML=html;if(!dialog.open)dialog.showModal();dialog.scrollTop=0;el('close').focus({preventScroll:true})}
@@ -67,7 +75,7 @@ function write(){
  };
 }
 el('filters').onclick=e=>{const b=e.target.closest('[data-filter]');if(!b)return;filter=Number(b.dataset.filter);more=false;render();el('filters').children[filter].focus({preventScroll:true})};
-el('more').onclick=()=>{more=!more;render();if(!more)document.getElementById('reviews').scrollIntoView();else el('cards').children[3]?.scrollIntoView({block:'nearest'})};
+el('more').onclick=()=>{more=!more;render();if(!more)document.getElementById('reviews').scrollIntoView();else el('cards').children[previewCount]?.focus()};
 el('close').onclick=()=>dialog.close();el('write').onclick=write;
 document.getElementById('reviews').addEventListener('click',e=>{
  const b=e.target.closest('[data-act]');if(!b)return;
