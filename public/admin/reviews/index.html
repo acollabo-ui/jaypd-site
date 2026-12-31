@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>작업 후기 관리 · 김승재</title>
+<style>
+*{box-sizing:border-box}
+body{background:#171716;color:#f8efe6;font:16px/1.65 Pretendard,"Malgun Gothic",sans-serif;margin:0 auto;padding:42px 20px;max-width:850px;overflow-wrap:anywhere;word-break:keep-all}
+a,b,small{color:#f3a27c}a{text-underline-offset:4px}
+h1,h2{line-height:1.4;margin:12px 0;letter-spacing:-.04em}h2{font-size:20px}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+article{margin-top:18px;padding:24px;border:1px solid #45403c;border-radius:16px;background:#232220}
+p{white-space:pre-wrap;color:#dbd3cc}
+footer{justify-content:flex-end;margin-top:18px}
+button,.login{color:inherit;border-radius:26px;border:1px solid #73665e;padding:10px 18px;font:inherit;font-size:14px;background:none;cursor:pointer;text-decoration:none}
+.primary,.login{background:#f3a27c;color:#181614;font-weight:bold}
+button:hover{border-color:#f3a27c}button:disabled{opacity:.5}
+footer button:first-child{margin-right:auto}
+</style>
+</head>
+<body>
+<header><a href="/#reviews">← 홈페이지 후기</a><button id="logout" hidden>로그아웃</button></header>
+<h1>작업 후기 관리</h1>
+<p role="status" id="status">접속 확인 중…</p>
+<a class="login" hidden href="/api/review-login" id="login">GitHub로 로그인</a>
+<main></main>
+<script>
+const el=id=>document.getElementById(id), main=document.querySelector('main');
+const labels={pending:'검토 대기',public:'공개 중',hidden:'숨김'};
+function element(parent,tag,text){
+ const node=document.createElement(tag);node.textContent=text;parent.append(node);return node;
+}
+function display(r){
+ const item=element(main,'article','');
+ element(item,'b',labels[r.state]+'　·　'+r.kind+'　·　'+'★'.repeat(r.rating)+' '+r.rating+'점');
+ element(item,'h2',r.title);
+ element(item,'small',r.name+'　'+new Date(r.created).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'}));
+ element(item,'p',r.text);
+ if(r.song&&r.song.startsWith('https://')){
+   const link=element(item,'a','음악 링크 열기 ↗');link.href=r.song;link.target='_blank';link.rel='noreferrer noopener';
+ }
+ const controls=element(item,'footer','');
+ function control(title,state){
+   const button=element(controls,'button',title);
+   if(state==='public')button.className='primary';
+   button.onclick=async()=>{
+     if(!state&&!confirm('이 후기를 영구 삭제할까요?'))return;
+     button.disabled=true;
+     await change(state?'PATCH':'DELETE',{id:r.id,state});button.disabled=false;
+   };
+ }
+ control('삭제');
+ if(r.state!=='hidden')control('숨기기','hidden');
+ if(r.state!=='public')control('공개 승인','public');
+}
+async function change(method,data){
+ try{
+   const response=await fetch('/api/reviews',{method,headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+   if(!response.ok&&response.status!==401)throw Error();
+   await load();
+ }catch{alert('변경 결과를 확인할 수 없습니다. 새로고침 후 확인해 주세요.')}
+}
+el('logout').onclick=()=>change('PATCH',{logout:true});
+async function load(){
+ main.replaceChildren();el('login').hidden=el('logout').hidden=true;
+ try{
+   const response=await fetch('/api/reviews?admin=1',{cache:'no-store'});
+   if(response.status===401){
+     el('login').hidden=false;
+     el('status').textContent=location.search.includes('error=login')?'로그인에 실패했습니다. 관리자 계정을 확인해 주세요.':'관리자 계정으로 로그인해 주세요.';
+     return;
+   }
+   if(!response.ok)throw Error();
+   const {rows}=await response.json();
+   el('logout').hidden=false;
+   el('status').textContent=Object.keys(labels).map(key=>labels[key]+' '+rows.filter(r=>r.state===key).length+'건').join('　·　');
+   rows.forEach(display);
+ }catch{el('status').textContent='게시판에 연결하지 못했어요. 잠시 후 새로고침해 주세요.'}
+}
+load();
+</script>
+</body>
+</html>

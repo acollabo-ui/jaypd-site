@@ -1,6 +1,8 @@
 // Decap CMS GitHub OAuth — 2단계: 토큰 교환 후 CMS 창에 전달 (표준 핸드셰이크)
+import { finish } from '../../lib/review-oauth.js';
 export const onRequest = async ({ request, env }) => {
   const url = new URL(request.url);
+  if (url.searchParams.get('state')?.startsWith('rv_')) return finish({request,env});
   const code = url.searchParams.get('code');
   if (!code) return new Response('Missing code', { status: 400 });
 

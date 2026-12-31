@@ -210,6 +210,16 @@ const schemas = schema ? (Array.isArray(schema) ? schema : [schema]) : [];
     :root[data-presentation='studio'] body{background-image:none}
     :root[data-presentation='studio'] main{padding-top:2em}
     :root[data-presentation='studio'] .site-header nav a{padding:6px 0}
+    @media(max-width:800px){
+      .site-header .header-inner{padding:12px 20px;gap:8px}
+      .site-header nav{gap:14px}
+      .site-header nav a{font-size:13px}
+    }
+    @media(max-width:570px){
+      .site-header nav{width:100%;justify-content:space-between;gap:4px}
+      .site-header .header-inner{gap:2px}
+      .site-header nav a{font-size:clamp(11px,3.2vw,14px)}
+    }
     a:focus-visible,button:focus-visible{outline:2px solid var(--amber);outline-offset:4px}
   </style>
 </head>
@@ -223,6 +233,7 @@ const schemas = schema ? (Array.isArray(schema) ? schema : [schema]) : [];
       <nav aria-label="주요 메뉴">
         <a href="/#mixing">믹싱</a>
         <a href="/#consulting">아티스트 컨설팅</a>
+        <a href="/#reviews">후기</a>
         <a href="/posts" aria-current={path.startsWith('/posts') ? 'page' : null}>블로그</a>
         <a class="nav-ext" href={SITE.links.youtube} target="_blank" rel="noopener">유튜브</a>
         {!studio && <button id="themeToggle" class="theme-toggle" type="button" aria-label="다크모드 켜기/끄기">

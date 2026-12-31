@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import SequencerExperience from '../components/SequencerExperience.astro';
+import Reviews from '../components/Reviews.astro';
 import { SITE, BUSINESS } from '../config';
 
 const albums = [
@@ -41,6 +42,7 @@ const serviceSchema = {
 >
   <div class="home" id="top">
     <SequencerExperience />
+    <Reviews />
     <section class="section career-section" aria-label="프로듀서 약력">
       <div class="career-note" aria-labelledby="career-title">
         <h2 id="career-title">김승재 · 약력</h2>
