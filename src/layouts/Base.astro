@@ -46,7 +46,7 @@ const schemas = schema ? (Array.isArray(schema) ? schema : [schema]) : [];
   ))}
   <script is:inline>
     // 첫 그림이 그려지기 전에 저장된 테마를 박아 라이트→다크 깜빡임을 없앤다.
-    if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+    try { if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch {}
   </script>
   <style is:global>
     /* jaypd.kr — 상단 메뉴 + 본문. 색 3개, 장식 없음. */
@@ -203,13 +203,36 @@ const schemas = schema ? (Array.isArray(schema) ? schema : [schema]) : [];
       .site-footer .footer-inner { flex-direction: column; gap: 1.5em; padding-bottom: 3em; }
     }
 
-    :root[data-presentation='studio'] {
-      --ink:#f1ebe1;--ink-soft:#b1aaa1;--paper:#171717;--amber:#ee956b;--amber-dark:#ee956b;
-      --rule:#3b3834;--tile:#1d1c1b;--faint:#aaa298; color-scheme:dark;
+    :root[data-presentation="studio"] {
+      --ink:#111; --ink-soft:#505050; --paper:#fff; --tile:#f6f6f6;
+      --rule:#d6d6d6; --faint:#666; --amber:var(--ink); --amber-dark:var(--ink);
+      color-scheme:light;
     }
-    :root[data-presentation='studio'] body{background-image:none}
-    :root[data-presentation='studio'] main{padding-top:2em}
-    :root[data-presentation='studio'] .site-header nav a{padding:6px 0}
+    :root[data-presentation="studio"][data-theme="dark"] {
+      --ink:#f9f9f9; --ink-soft:#c1c1c1; --paper:#101010; --tile:#1b1b1b;
+      --rule:#393939; --faint:#aaa; color-scheme:dark;
+    }
+    [data-presentation="studio"] body {background-image:none}
+    [data-presentation="studio"] main {padding:0}
+    [data-presentation="studio"] .header-inner {align-items:center;padding-block:15px}
+    [data-presentation="studio"] .header-inner>div {display:flex;align-items:center;gap:18px}
+    [data-presentation="studio"] .site-header .logo {font-weight:850;font-size:24px;letter-spacing:-.055em}
+    [data-presentation="studio"] .site-header .tagline {margin:2px 0 0}
+    [data-presentation="studio"] .site-header nav a {padding:6px 0}
+    [data-presentation="studio"] .theme-toggle {width:38px;height:38px;color:var(--ink)}
+    [data-presentation="studio"] .theme-toggle svg {width:18px;height:18px}
+    [data-presentation="studio"] .theme-toggle:hover {background:var(--ink);color:var(--paper)}
+    @media(max-width:850px) {
+      [data-presentation="studio"] .site-header .tagline {display:none}
+      [data-presentation="studio"] .header-inner {padding-block:9px}
+    }
+    @media(max-width:570px) {
+      [data-presentation="studio"] .site-header .tagline {display:block;font-size:11px}
+      [data-presentation="studio"] .header-inner>div {gap:10px}
+      [data-presentation="studio"] .theme-toggle {position:absolute;right:18px;top:10px}
+      [data-presentation="studio"] .site-header .logo {font-size:22px}
+      [data-presentation="studio"] .site-header nav a {font-size:clamp(12px,3.4vw,14px)}
+    }
     @media(max-width:800px){
       .site-header .header-inner{padding:12px 20px;gap:8px}
       .site-header nav{gap:14px}
@@ -219,6 +242,9 @@ const schemas = schema ? (Array.isArray(schema) ? schema : [schema]) : [];
       .site-header nav{width:100%;justify-content:space-between;gap:4px}
       .site-header .header-inner{gap:2px}
       .site-header nav a{font-size:clamp(11px,3.2vw,14px)}
+    }
+    @media(max-width:355px){
+      [data-presentation="studio"] .site-header .tagline{display:none}
     }
     a:focus-visible,button:focus-visible{outline:2px solid var(--amber);outline-offset:4px}
   </style>
@@ -236,10 +262,10 @@ const schemas = schema ? (Array.isArray(schema) ? schema : [schema]) : [];
         <a href="/#reviews">후기</a>
         <a href="/posts" aria-current={path.startsWith('/posts') ? 'page' : null}>블로그</a>
         <a class="nav-ext" href={SITE.links.youtube} target="_blank" rel="noopener">유튜브</a>
-        {!studio && <button id="themeToggle" class="theme-toggle" type="button" aria-label="다크모드 켜기/끄기">
+        <button id="themeToggle" class="theme-toggle" type="button" aria-label="다크모드 켜기/끄기">
           <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" /></svg>
           <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" /></svg>
-        </button>}
+        </button>
       </nav>
     </div>
   </header>
@@ -269,15 +295,22 @@ const schemas = schema ? (Array.isArray(schema) ? schema : [schema]) : [];
 
   <script>
     // 다크모드 토글 — 선택은 localStorage에 남아 다음 방문에도 유지된다.
-    document.getElementById('themeToggle')?.addEventListener('click', () => {
-      const root = document.documentElement;
-      if (root.dataset.theme === 'dark') {
-        delete root.dataset.theme;
-        localStorage.removeItem('theme');
-      } else {
-        root.dataset.theme = 'dark';
-        localStorage.setItem('theme', 'dark');
-      }
+    const toggle = document.getElementById('themeToggle');
+    const root = document.documentElement;
+    function themeLabel() {
+      const label = root.dataset.theme === 'dark' ? '라이트 모드로 전환' : '다크 모드로 전환';
+      toggle?.setAttribute('aria-label', label);
+      toggle?.setAttribute('title', label);
+    }
+    themeLabel();
+    toggle?.addEventListener('click', () => {
+      if (root.dataset.theme === 'dark') delete root.dataset.theme;
+      else root.dataset.theme = 'dark';
+      themeLabel();
+      try {
+        if (root.dataset.theme === 'dark') localStorage.setItem('theme','dark');
+        else localStorage.removeItem('theme');
+      } catch {}
     });
   </script>
 </body>

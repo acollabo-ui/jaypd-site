@@ -1,4 +1,4 @@
-<div id="jay-guide">
+<div id="jay-guide" hidden>
   <button type="button" class="reopen" hidden aria-controls="guide-card">멀티트랙 출력 가이드 ↗</button>
   <aside id="guide-card" aria-labelledby="guide-title">
     <button type="button" class="dismiss" aria-label="가이드 닫기">×</button>
@@ -11,30 +11,32 @@
   </aside>
 </div>
 <style>
-  #jay-guide { flex:none; width:min(344px,100%); margin-left:auto; text-align:right; align-self:flex-start; }
-  #jay-guide [hidden] { display:none }
-  aside { position:relative; padding:17px 19px 14px; border:1px solid #665b50; border-radius:14px; background:#211f1d; color:#f1ebe1; text-align:left; line-height:1.4; box-shadow:0 8px 24px #0002 }
-  h2 { font-size:19px; font-weight:700; margin:0 28px 6px 0; letter-spacing:-.045em; word-break:keep-all }
-  h2 span { color:#ee956b; margin-right:4px }
-  p { margin:0 0 12px; font-size:14px; line-height:1.55; color:#d3c9bf; word-break:keep-all }
-  button,a { font:inherit; border:0; background:none; color:inherit; padding:0; cursor:pointer; min-height:44px }
-  button:hover { color:#ee956b }
-  button:focus-visible,a:focus-visible { outline:2px solid #fff; outline-offset:2px }
-  .dismiss { position:absolute; top:3px; right:3px; width:44px; font-size:24px }
-  .actions { display:flex; align-items:center; justify-content:space-between; gap:4px 10px; flex-wrap:wrap }
-  a { display:inline-flex; align-items:center; gap:14px; padding:0 16px; background:#ee956b; color:#211a15; font-size:14px; font-weight:700; text-decoration:none; border-radius:8px }
-  a:hover { background:#ffb28b; color:#211a15 }
-  .today { font-size:12px; color:#c9bfb5 }
-  .reopen { font-size:14px; border:1px solid #76695c; border-radius:24px; padding:0 16px }
-  @media(max-width:760px) {
-    #jay-guide { margin-top:12px }
-    aside { padding:13px 14px 10px }
-    a { padding:0 11px; gap:7px }
-  }
+  #jay-guide{width:clamp(264px,24vw,306px);justify-self:end;align-self:center;text-align:right}
+  #jay-guide[hidden],#jay-guide [hidden]{display:none}
+  aside{position:relative;padding:13px 18px 10px;background:var(--tile);border:1px solid var(--rule);color:var(--ink);text-align:left;line-height:1.35}
+  h2{font-size:16px;letter-spacing:-.045em;font-weight:750;margin:0 30px 4px 0}
+  h2 span{margin-right:4px}
+  p{font-size:13px;line-height:1.5;margin:0 0 5px;color:var(--ink-soft)}
+  button,a{cursor:pointer;font:inherit;font-size:12px;color:var(--ink-soft);background:none;border:none;padding:0;min-height:34px}
+  .dismiss{position:absolute;top:3px;right:4px;width:36px;font-size:23px}
+  .actions{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap}
+  a,.reopen{display:inline-flex;align-items:center;gap:8px;color:var(--ink);font-weight:700;font-size:13px;text-decoration:underline;text-underline-offset:4px}
+  button:hover,a:hover{text-decoration:underline}
+  @media(max-width:760px){#jay-guide{width:100%}aside{padding:12px 16px 7px}}
 </style>
 <script is:inline>
   (() => {
     const root = document.getElementById('jay-guide');
+    // 다음 주 일요일까지 한국 시간으로 노출. 다운로드 경로는 유지한다.
+    const expires = Date.parse('2027-01-11T00:00:00+09:00');
+    function updateVisibility() {
+      const remaining = expires - Date.now();
+      root.hidden = remaining <= 0;
+      if (remaining > 0) setTimeout(updateVisibility, Math.min(remaining, 86400000));
+    }
+    updateVisibility();
+    if (root.hidden) return;
+    window.addEventListener('pageshow', () => { if (Date.now() >= expires) root.hidden = true; });
     const card = root.querySelector('aside');
     const open = root.querySelector('.reopen');
     const close = root.querySelector('.dismiss');
