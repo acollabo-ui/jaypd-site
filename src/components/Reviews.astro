@@ -1,16 +1,26 @@
 ---
 import '../styles/reviews.css';
+interface Props { board?: boolean }
+const { board = false } = Astro.props;
+const Heading = board ? 'h1' : 'h2';
 ---
-<section id="reviews" class="rv" aria-labelledby="rv-title">
+<section id="reviews" class="rv" data-view={board ? 'board' : 'preview'} aria-labelledby="rv-title">
   <header class="rv-lead">
     <div><div class="rv-eyebrow">ARTIST REVIEWS</div>
-    <h2 id="rv-title">함께 작업한 분들의 이야기<span>.</span></h2></div>
+    <Heading id="rv-title">{board ? '후기 게시판' : '함께 작업한 분들의 이야기'}<span>.</span></Heading></div>
+    <div class="rv-tools">
+      {board ? (
+        <a class="rv-nav" href="/#reviews"><span aria-hidden="true">←</span> 홈으로</a>
+      ) : (
+        <a class="rv-nav" href="/reviews/">후기 게시판 <span aria-hidden="true">→</span></a>
+      )}
     <button type="button" class="rv-main" id="rv-write"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 15 12-12a2.5 2.5 0 0 1 3.5 3.5l-12 12L3 20Z M14 5l4 4 M12 20h9"/></svg>후기 작성하기</button>
+    </div>
   </header>
   <div id="rv-filters" role="group" aria-label="서비스별 후기"></div>
   <p class="rv-sort">별점 높은 순 · 같은 별점은 최신순</p>
   <div id="rv-cards" aria-live="polite"><p class="rv-empty">후기를 불러오는 중입니다.</p></div>
-  <div class="rv-more"><button id="rv-more" hidden aria-expanded="false" type="button">후기 전체보기</button></div>
+  {!board && <div class="rv-more"><button id="rv-more" hidden aria-expanded="false" type="button">후기 전체보기</button></div>}
 
   <dialog id="rv-dialog" aria-labelledby="rv-heading">
     <div class="rv-dialogtop"><h3 id="rv-heading"></h3><button id="rv-close" type="button" aria-label="닫기">×</button></div>
@@ -43,4 +53,4 @@ import '../styles/reviews.css';
     </form>
   </template>
 </section>
-<script is:inline defer src="/reviews.js?v=notes-1"></script>
+<script is:inline defer src="/reviews.js?v=board-1"></script>
