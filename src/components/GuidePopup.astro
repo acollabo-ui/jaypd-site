@@ -1,0 +1,59 @@
+<div id="jay-guide">
+  <button type="button" class="reopen" hidden aria-controls="guide-card">멀티트랙 출력 가이드 ↗</button>
+  <aside id="guide-card" aria-labelledby="guide-title">
+    <button type="button" class="dismiss" aria-label="가이드 닫기">×</button>
+    <h2 id="guide-title"><span aria-hidden="true">▥</span> 멀티트랙 출력 가이드</h2>
+    <p>코덱스, 클로드에 이 파일을 첨부하고<br />“멀티 뽑아줘”라고 요청해 보세요.</p>
+    <div class="actions">
+      <a href="/downloads/multitrack-guide.md" download="멀티트랙_출력_가이드.md">무료 다운로드 <span aria-hidden="true">↓</span></a>
+      <button type="button" class="today">오늘 하루 보지 않기</button>
+    </div>
+  </aside>
+</div>
+<style>
+  #jay-guide { flex:none; width:min(344px,100%); margin-left:auto; text-align:right; align-self:flex-start; }
+  #jay-guide [hidden] { display:none }
+  aside { position:relative; padding:17px 19px 14px; border:1px solid #665b50; border-radius:14px; background:#211f1d; color:#f1ebe1; text-align:left; line-height:1.4; box-shadow:0 8px 24px #0002 }
+  h2 { font-size:19px; font-weight:700; margin:0 28px 6px 0; letter-spacing:-.045em; word-break:keep-all }
+  h2 span { color:#ee956b; margin-right:4px }
+  p { margin:0 0 12px; font-size:14px; line-height:1.55; color:#d3c9bf; word-break:keep-all }
+  button,a { font:inherit; border:0; background:none; color:inherit; padding:0; cursor:pointer; min-height:44px }
+  button:hover { color:#ee956b }
+  button:focus-visible,a:focus-visible { outline:2px solid #fff; outline-offset:2px }
+  .dismiss { position:absolute; top:3px; right:3px; width:44px; font-size:24px }
+  .actions { display:flex; align-items:center; justify-content:space-between; gap:4px 10px; flex-wrap:wrap }
+  a { display:inline-flex; align-items:center; gap:14px; padding:0 16px; background:#ee956b; color:#211a15; font-size:14px; font-weight:700; text-decoration:none; border-radius:8px }
+  a:hover { background:#ffb28b; color:#211a15 }
+  .today { font-size:12px; color:#c9bfb5 }
+  .reopen { font-size:14px; border:1px solid #76695c; border-radius:24px; padding:0 16px }
+  @media(max-width:760px) {
+    #jay-guide { margin-top:12px }
+    aside { padding:13px 14px 10px }
+    a { padding:0 11px; gap:7px }
+  }
+</style>
+<script is:inline>
+  (() => {
+    const root = document.getElementById('jay-guide');
+    const card = root.querySelector('aside');
+    const open = root.querySelector('.reopen');
+    const close = root.querySelector('.dismiss');
+    const key = 'jaypd-multitrack-hidden-day';
+    const day = () => new Date().toDateString();
+    function show(visible) {
+      card.hidden = !visible;
+      open.hidden = visible;
+    }
+    function hide() { show(false); open.focus({preventScroll:true}); }
+    try { show(localStorage.getItem(key) !== day()); } catch {}
+    open.onclick = () => { show(true); close.focus(); };
+    close.onclick = hide;
+    root.querySelector('.today').onclick = () => {
+      try { localStorage.setItem(key, day()); } catch {}
+      hide();
+    };
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && !card.hidden && root.contains(document.activeElement)) hide();
+    });
+  })();
+</script>
